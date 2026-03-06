@@ -1,0 +1,9 @@
+# Dependencies
+node_modules/
+
+# Environment (set MONGO_URI here or in .env to override default)
+.env
+
+# Logs
+*.log
+npm-debug.log*

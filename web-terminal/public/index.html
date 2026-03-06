@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Onward</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm/css/xterm.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xterm/lib/xterm.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <!-- <div class="topbar-logo">AI</div> -->
+        <div class="topbar-title">AI Onward</div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="dataeng-button" onclick="toggleDataEngMenu()" title="Data Engineering">
+          <span class="topbar-button-text">Data Engineering</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- <div class="header">Dashboard</div> -->
+
+      <section class="content">
+        <div class="row">
+          <div class="label">Business Requirement</div>
+          <div class="box-large"></div>
+        </div>
+
+        <div class="row">
+          <div class="label">
+            <span class="label-icon">API</span>
+            Backend API
+          </div>
+          <div class="pill-row" style="flex: 1;">
+            <div class="pill pill-blue">.NET</div>
+            <div class="pill pill-pink">Java</div>
+            <div class="pill pill-yellow">NodeJS</div>
+            <div class="pill pill-green">Python</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="label">
+            <span class="label-icon">UI</span>
+            UI
+          </div>
+          <div class="pill-row" style="flex: 1;">
+            <div class="pill pill-yellow">Angular</div>
+            <div class="pill pill-yellow">React</div>
+            <div class="pill pill-yellow">VueJS</div>
+            <div class="pill pill-yellow">Designer</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="label">
+            <span class="label-icon">DB</span>
+            Data Store
+          </div>
+          <div class="pill-row" style="flex: 1;">
+            <div class="pill">MySQL</div>
+            <div class="pill">MS SQL</div>
+            <div class="pill">Oracle</div>
+            <div class="pill">Postgres</div>
+            <div class="pill">Cassandra</div>
+            <div class="pill">Mongo</div>
+            <div class="pill">Connection String</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="label">
+            <span class="label-icon">☁</span>
+            Cloud
+          </div>
+          <div class="pill-row" style="flex: 1;">
+            <div class="pill">AWS</div>
+            <div class="pill">GCP</div>
+            <div class="pill">Azure</div>
+            <div class="pill">OCI</div>
+            <div class="pill">Docker</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="label"></div>
+          <div class="full-width-box"></div>
+        </div>
+
+        <div class="row center-row">
+          <button class="submit-button">Submit</button>
+        </div>
+
+        <div class="bottom-row">
+          <div class="small-box"></div>
+
+          <div class="bottom-icon-group">
+            <div class="bottom-circle">G</div>
+            <div class="pill">Clone URL</div>
+          </div>
+
+          <div class="pill">Download Code</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Data Engineering dropdown -->
+  <div id="dataengMenu" class="dataeng-menu">
+    <div class="dataeng-header">
+      <div class="dataeng-header-title">Data Engineering Pipelines</div>
+    </div>
+    <!-- Job configuration actions -->
+    <div class="dataeng-toolbar">
+      <button class="job-button primary" onclick="saveJobConfig()">Save Job</button>
+      <button class="job-button" onclick="editJobConfig()">Edit Job</button>
+    </div>
+    <div class="dataeng-toolbar" style="justify-content: flex-start;">
+      <button class="job-button" onclick="scheduleJob()">Schedule Job</button>
+      <button class="job-button" onclick="runJob()">Run Job</button>
+      <button class="job-button" onclick="addJob()">Add Job</button>
+    </div>
+    <!-- Individual pipelines -->
+    <div class="dataeng-rows">
+      <div class="dataeng-row">
+        <div class="dataeng-circle">DevOps</div>
+        <div class="dataeng-desc">DevOps job pipeline</div>
+        <div class="dataeng-actions">
+          <button class="icon-button icon-play" onclick="openDevopsTerminal()" title="Run DevOps job">&#9658;</button>
+          <button class="icon-button" onclick="openSettings('devops')" title="DevOps settings">&#9670;</button>
+        </div>
+      </div>
+      <div class="dataeng-row">
+        <div class="dataeng-circle">Snow</div>
+        <div class="dataeng-desc">Snowflake data loads</div>
+        <div class="dataeng-actions">
+          <button class="icon-button icon-play" onclick="openSnowflakeTerminal()" title="Run Snowflake job">&#9658;</button>
+          <button class="icon-button" onclick="openSettings('snowflake')" title="Snowflake settings">&#9670;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings panel -->
+  <div id="settingsPanel" class="settings-panel">
+    <div id="settingsTitle" style="font-weight: 600; margin-bottom: 6px;">Settings</div>
+    <div style="font-size: 10px; margin-bottom: 6px;">Configure schedule (cron) and parameters for this job.</div>
+    <div style="font-size: 10px;">
+      Example cron: <code>0 * * * *</code> (every hour).<br />
+      Backend can use <code>node-cron</code> to trigger the job.
+    </div>
+  </div>
+
+  <!-- DevOps Terminal Modal -->
+  <div id="terminalModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-header-title">
+          <div class="modal-header-dot"></div>
+          <span>DevOps • Web Terminal (localhost:3001)</span>
+        </div>
+        <button class="modal-close" onclick="closeDevopsTerminal()" aria-label="Close DevOps terminal">&times;</button>
+      </div>
+      <div id="terminal"></div>
+    </div>
+  </div>
+
+  <!-- Snowflakes Terminal Modal -->
+  <div id="snowflakeModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-header-title">
+          <div class="modal-header-dot"></div>
+          <span>Snowflakes • Web Terminal (localhost:3001)</span>
+        </div>
+        <button class="modal-close" onclick="closeSnowflakeTerminal()" aria-label="Close Snowflakes terminal">&times;</button>
+      </div>
+      <div id="snowflakeTerminal"></div>
+    </div>
+  </div>
+
+  <!-- Styled popup (replaces alert/prompt) -->
+  <div id="popupOverlay" class="popup-overlay">
+    <div id="popupBox" class="popup-box">
+      <div id="popupTitle" class="popup-title"></div>
+      <div id="popupMessage" class="popup-message"></div>
+      <div id="popupPromptWrap" class="popup-input-wrap" style="display: none;">
+        <label id="popupPromptLabel"></label>
+        <input type="text" id="popupPromptInput" class="popup-input" />
+      </div>
+      <div class="popup-actions">
+        <button type="button" id="popupCancelBtn" class="popup-btn" style="display: none;">Cancel</button>
+        <button type="button" id="popupOkBtn" class="popup-btn primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let devopsInitialized = false;
+    let snowflakeInitialized = false;
+    let devopsSocket;
+    let snowflakeSocket;
+    let devopsTerm;
+    let snowflakeTerm;
+    let dataEngMenuOpen = false;
+
+    function showPopup(title, message) {
+      return new Promise((resolve) => {
+        const overlay = document.getElementById("popupOverlay");
+        const titleEl = document.getElementById("popupTitle");
+        const messageEl = document.getElementById("popupMessage");
+        const promptWrap = document.getElementById("popupPromptWrap");
+        const cancelBtn = document.getElementById("popupCancelBtn");
+        const okBtn = document.getElementById("popupOkBtn");
+        titleEl.textContent = title || "Message";
+        messageEl.textContent = message || "";
+        messageEl.style.display = "block";
+        promptWrap.style.display = "none";
+        cancelBtn.style.display = "none";
+        okBtn.style.display = "inline-flex";
+        okBtn.onclick = () => {
+          overlay.classList.remove("open");
+          resolve();
+        };
+        overlay.classList.add("open");
+      });
+    }
+
+    function showPrompt(title, label, defaultValue) {
+      return new Promise((resolve) => {
+        const overlay = document.getElementById("popupOverlay");
+        const titleEl = document.getElementById("popupTitle");
+        const messageEl = document.getElementById("popupMessage");
+        const promptWrap = document.getElementById("popupPromptWrap");
+        const promptLabel = document.getElementById("popupPromptLabel");
+        const promptInput = document.getElementById("popupPromptInput");
+        const cancelBtn = document.getElementById("popupCancelBtn");
+        const okBtn = document.getElementById("popupOkBtn");
+        titleEl.textContent = title || "Input";
+        promptLabel.textContent = label || "";
+        promptInput.value = defaultValue != null ? String(defaultValue) : "";
+        messageEl.style.display = "none";
+        promptWrap.style.display = "block";
+        cancelBtn.style.display = "inline-flex";
+        okBtn.style.display = "inline-flex";
+        const close = (val) => {
+          overlay.classList.remove("open");
+          resolve(val);
+        };
+        okBtn.onclick = () => close(promptInput.value.trim());
+        cancelBtn.onclick = () => close(null);
+        promptInput.onkeydown = (e) => {
+          if (e.key === "Enter") close(promptInput.value.trim());
+          if (e.key === "Escape") close(null);
+        };
+        overlay.classList.add("open");
+        setTimeout(() => promptInput.focus(), 50);
+      });
+    }
+
+    function toggleDataEngMenu() {
+      const menu = document.getElementById("dataengMenu");
+      dataEngMenuOpen = !dataEngMenuOpen;
+      menu.classList.toggle("open", dataEngMenuOpen);
+      if (!dataEngMenuOpen) {
+        closeSettings();
+      }
+    }
+
+    function createTerminal(elementId, socketRefSetter, workspace) {
+      const socketInstance = io({ query: { workspace } });
+      const termInstance = new Terminal({
+        // Match Windows Command Prompt defaults as closely as possible
+        fontFamily: 'Consolas, "Lucida Console", monospace',
+        fontSize: 14,
+        lineHeight: 1.2,
+        fontWeight: 'normal',
+        fontWeightBold: '600',
+        theme: {
+          background: '#0c0c0c',
+          foreground: '#f2f2f2',
+          cursor: '#f2f2f2',
+          selectionBackground: '#264f78'
+        }
+      });
+      termInstance.open(document.getElementById(elementId));
+      termInstance.write(`Starting ${workspace} terminal on http://localhost:3001 ...\\r\\n`);
+
+      termInstance.onData((data) => {
+        socketInstance.emit("input", data);
+      });
+
+      socketInstance.on("output", (data) => {
+        termInstance.write(data);
+      });
+
+      socketRefSetter(socketInstance, termInstance);
+    }
+
+    function openDevopsTerminal() {
+      const modal = document.getElementById("terminalModal");
+      modal.style.display = "flex";
+
+      if (!devopsInitialized) {
+        createTerminal("terminal", (sock, term) => {
+          devopsSocket = sock;
+          devopsTerm = term;
+        }, "devops");
+        devopsInitialized = true;
+      }
+    }
+
+    function closeDevopsTerminal() {
+      const modal = document.getElementById("terminalModal");
+      modal.style.display = "none";
+    }
+
+    function openSnowflakeTerminal() {
+      const modal = document.getElementById("snowflakeModal");
+      modal.style.display = "flex";
+
+      if (!snowflakeInitialized) {
+        createTerminal("snowflakeTerminal", (sock, term) => {
+          snowflakeSocket = sock;
+          snowflakeTerm = term;
+        }, "snowflakes");
+        snowflakeInitialized = true;
+      }
+    }
+
+    function closeSnowflakeTerminal() {
+      const modal = document.getElementById("snowflakeModal");
+      modal.style.display = "none";
+    }
+
+    function openSettings(type) {
+      const panel = document.getElementById("settingsPanel");
+      const title = document.getElementById("settingsTitle");
+      title.textContent = `${type.charAt(0).toUpperCase() + type.slice(1)} Settings`;
+      panel.classList.add("open");
+    }
+
+    function closeSettings() {
+      const panel = document.getElementById("settingsPanel");
+      panel.classList.remove("open");
+    }
+
+    // ---- Job management actions (scheduling / run / add) wired to backend APIs ----
+
+    async function apiGetJobByName(name) {
+      const res = await fetch(`/api/jobs/by-name/${encodeURIComponent(name)}`);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function apiCreateJob(payload) {
+      const res = await fetch("/api/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function apiUpdateJob(id, payload) {
+      const res = await fetch(`/api/jobs/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function apiRunJob(id) {
+      const res = await fetch(`/api/jobs/${id}/run`, {
+        method: "POST",
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function ensureJob(name) {
+      const normalizedName = name.trim();
+      let job = await apiGetJobByName(normalizedName);
+      if (!job) {
+        const workspace =
+          normalizedName.toLowerCase() === "devops"
+            ? "devops"
+            : normalizedName.toLowerCase().includes("snow")
+            ? "snowflakes"
+            : "devops";
+        const command =
+          workspace === "devops" ? "devops.bat" : "snowflake.bat";
+        const description = await showPrompt(
+          "New job",
+          `No job named "${normalizedName}" exists yet. Enter script path or description:`,
+          ""
+        );
+        job = await apiCreateJob({
+          name: normalizedName,
+          description: description || "",
+          workspace,
+          command,
+          cronExpression: "",
+          enabled: true,
+        });
+        await showPopup("Job created", `Created new job "${job.name}" in MongoDB.`);
+      }
+      return job;
+    }
+
+    async function scheduleJob() {
+      try {
+        const name =
+          (await showPrompt('Schedule job', 'Which job do you want to schedule? (e.g. "DevOps" or "Snowflakes")', "DevOps")) ||
+          "";
+        if (!name.trim()) return;
+
+        // Use a fixed default schedule so user doesn't have to know cron.
+        // Here: run every hour at minute 0 (0 * * * *).
+        const cronExpression = "0 * * * *";
+
+        const job = await ensureJob(name.trim());
+        const updated = await apiUpdateJob(job._id, {
+          cronExpression,
+          enabled: true,
+        });
+        const workspace = (updated.workspace || "devops").toLowerCase();
+        const pathText =
+          workspace === "snowflakes"
+            ? "C:\\\\snowflakes\\\\snowflakes"
+            : "C:\\\\MCP Fabric\\\\devops";
+
+        await showPopup(
+          "Schedule updated",
+          `Scheduled "${updated.name}" to run automatically every hour.\nJob will run in: ${pathText}>`
+        );
+
+        // After confirming, open the corresponding terminal so user sees the prompt.
+        if (workspace === "snowflakes") {
+          openSnowflakeTerminal();
+        } else {
+          openDevopsTerminal();
+        }
+      } catch (err) {
+        console.error(err);
+        await showPopup("Error", "Failed to schedule job: " + err.message);
+      }
+    }
+
+    async function runJob() {
+      try {
+        const name =
+          (await showPrompt('Run job', 'Which job do you want to run now? (e.g. "DevOps" or "Snowflakes")', "DevOps")) ||
+          "";
+        if (!name.trim()) return;
+
+        const job = await ensureJob(name.trim());
+        const workspace = (job.workspace || "devops").toLowerCase();
+
+        // Always open the correct terminal (DevOps or Snowflakes)
+        if (workspace === "snowflakes") {
+          openSnowflakeTerminal();
+        } else {
+          openDevopsTerminal();
+        }
+
+        // Run the job in that terminal: send command to the pty
+        const cmd = (job.command || job.description || (workspace === "snowflakes" ? "snowflake.bat" : "devops.bat")) + "\r";
+        const runInTerminal = () => {
+          const sock = workspace === "snowflakes" ? snowflakeSocket : devopsSocket;
+          if (sock) sock.emit("input", cmd);
+        };
+
+        // Wait for terminal/socket to be ready then send command
+        setTimeout(runInTerminal, 600);
+
+        // Optionally log run on server (non-blocking)
+        apiRunJob(job._id).catch(() => {});
+
+        await showPopup("Run job", `Job "${job.name}" is running in the ${workspace} terminal.`);
+      } catch (err) {
+        console.error(err);
+        await showPopup("Error", "Failed to run job: " + err.message);
+      }
+    }
+
+    async function addJob() {
+      try {
+        const name = await showPrompt("Add job", "Job name:", "");
+        if (!name || !name.trim()) return;
+
+        const description = await showPrompt(
+          "Add job",
+          "Description or script path (e.g. C:\\MCP Fabric\\devops\\devops.bat):",
+          ""
+        );
+        const workspaceChoice = await showPrompt(
+          "Add job",
+          "Workspace: type 'devops' or 'snowflakes' (default: devops):",
+          "devops"
+        );
+        const workspace = (workspaceChoice || "devops").trim().toLowerCase() === "snowflakes" ? "snowflakes" : "devops";
+        const defaultCmd = workspace === "devops" ? "devops.bat" : "snowflake.bat";
+        const command = await showPrompt("Add job", "Command to run in terminal (e.g. " + defaultCmd + "):", defaultCmd);
+        const job = await apiCreateJob({
+          name: name.trim(),
+          description: description || "",
+          workspace,
+          command: (command || defaultCmd).trim(),
+          // Default: no schedule when adding; user can schedule later via Schedule Job button.
+          cronExpression: "",
+          enabled: true,
+        });
+
+        await showPopup("Job created", `Job "${job.name}" created in MongoDB.`);
+      } catch (err) {
+        console.error(err);
+        await showPopup("Error", "Failed to add job: " + err.message);
+      }
+    }
+
+    async function saveJobConfig() {
+      try {
+        const name =
+          (await showPrompt(
+            "Save job",
+            'Which job do you want to save/update? (e.g. "DevOps" or "Snowflakes")',
+            "DevOps"
+          )) || "";
+        if (!name.trim()) return;
+
+        const job = await ensureJob(name.trim());
+
+        const description = await showPrompt(
+          "Save job",
+          `Description/script for "${job.name}":`,
+          job.description || ""
+        );
+        const command = await showPrompt(
+          "Save job",
+          "Command to run in terminal:",
+          job.command || (job.workspace === "snowflakes" ? "snowflake.bat" : "devops.bat")
+        );
+        const cronExpression = await showPrompt(
+          "Save job",
+          `Cron for "${job.name}":`,
+          job.cronExpression || ""
+        );
+
+        const updated = await apiUpdateJob(job._id, {
+          description: description !== null ? description : job.description,
+          command: command !== null ? command : job.command,
+          cronExpression: cronExpression !== null ? cronExpression : job.cronExpression,
+        });
+
+        await showPopup("Job saved", `Job "${updated.name}" saved to MongoDB.`);
+      } catch (err) {
+        console.error(err);
+        await showPopup("Error", "Failed to save job: " + err.message);
+      }
+    }
+
+    async function editJobConfig() {
+      // For this simple UI, edit is effectively the same as save with prompts.
+      await saveJobConfig();
+    }
+
+  </script>
+</body>
+</html>

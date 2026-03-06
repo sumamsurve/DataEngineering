@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Onward</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm/css/xterm.css" />
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h2>Devops</h2>
+
+    <!-- CLI ICON -->
+    <div class="cli-icon" onclick="openTerminal()">
+      💻
+    </div>
+  </div>
+
+  <!-- YOUR MAIN UI CONTENT -->
+  <div class="main-container">
+    <h3>Business Requirement</h3>
+    <textarea class="business-box"></textarea>
+
+    <!-- Add rest of your UI blocks here -->
+  </div>
+
+  <!-- TERMINAL MODAL -->
+  <div id="terminalModal" class="terminal-modal">
+    <div class="terminal-header">
+      <span>Web CLI Terminal</span>
+      <button onclick="closeTerminal()">X</button>
+    </div>
+    <div id="terminal"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm/lib/xterm.js"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>
